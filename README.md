@@ -1,5 +1,11 @@
 # Perplexity API Simple
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/anombyte93/perplexity-api-simple/blob/main/LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/anombyte93/perplexity-api-simple)](https://github.com/anombyte93/perplexity-api-simple/stargazers)
+[![GitHub last commit](https://img.shields.io/github/last-commit/anombyte93/perplexity-api-simple)](https://github.com/anombyte93/perplexity-api-simple/commits)
+[![GitHub issues](https://img.shields.io/github/issues/anombyte93/perplexity-api-simple)](https://github.com/anombyte93/perplexity-api-simple/issues)
+[![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/)
+
 A simple, clean drop-in replacement for the official Perplexity API. Perfect for using with TaskMaster AI and Claude Code MCP server.
 
 ## Features
@@ -54,7 +60,7 @@ This system has **three main components** working together:
 ### 1. Installation
 
 ```bash
-cd /home/anombyte/projects/perplexity-api-simple
+cd perplexity-api-simple
 
 # Install dependencies
 pip install -r requirements.txt
@@ -168,7 +174,7 @@ The **easiest way** to set up cookies and MCP configuration!
 1. Open Chrome → `chrome://extensions/`
 2. Enable "Developer mode"
 3. Click "Load unpacked"
-4. Select `/home/anombyte/projects/perplexity-api-simple/extension/`
+4. Select the `extension/` folder from the cloned repository
 
 ### Usage
 
