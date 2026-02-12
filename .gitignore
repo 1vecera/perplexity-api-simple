@@ -3,6 +3,12 @@
 .api_keys.json
 .mcp.json
 
+# Personal AI instructions - NEVER commit
+CLAUDE.md
+GEMINI.md
+PRODUCTION-README.md
+.taskmaster/
+
 # Python
 __pycache__/
 *.py[cod]
@@ -55,19 +61,6 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 dev-debug.log
+
 # Dependency directories
 node_modules/
-# Environment variables
-# Editor directories and files
-.idea
-.vscode
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
-# OS specific
-
-# Task files
-# tasks.json
-# tasks/ 
