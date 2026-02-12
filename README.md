@@ -57,7 +57,7 @@ This system has **three main components** working together:
 │   MCP Server (for Claude Code)      │
 │   - Translates MCP protocol         │
 │   - Connects Claude to API server   │
-│   Location: perplexity-api-free     │
+│   Location: perplexity-api-simple    │
 └─────────────────────────────────────┘
 ```
 
@@ -132,7 +132,7 @@ tm expand-all --research
     "perplexity-free": {
       "command": "node",
       "args": [
-        "/path/to/perplexity-api-free/mcp-server/build/index.js"
+        "/path/to/perplexity-api-simple/mcp-server/build/index.js"
       ],
       "env": {
         "PERPLEXITY_API_KEY": "pplx_your-generated-key-here",
@@ -374,7 +374,7 @@ See **[DOCKER.md](DOCKER.md)** for the complete guide.
 
 ## Contributing
 
-This is a simplified, Perplexity-focused version. For multi-provider support, see the main [perplexity-api-free](https://github.com/yourusername/perplexity-api-free) project.
+Contributions welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ## License
 
@@ -382,4 +382,4 @@ MIT
 
 ## Credits
 
-Based on the [perplexity-api-free](https://github.com/yourusername/perplexity-api-free) project, simplified for ease of use with TaskMaster and Claude Code.
+Built for easy integration with TaskMaster AI and Claude Code.

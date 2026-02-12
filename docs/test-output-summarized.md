@@ -4,7 +4,7 @@
 
 ### Purpose
 
-This file summarizes the important information as outlined in the /home/anombyte/projects/perplexity-api-simple/docs/test-output-summarized.md file
+This file summarizes the important information as outlined in the the test-output.md file file
 
 ### Executive Summary
 
@@ -19,7 +19,7 @@ All tests passed, confirming that the Perplexity MCP server is fully functional 
 
 ### Configuration Changes
 
-The primary fix was correcting the `command` and `args` in `/home/anombyte/.claude/skills/skill_creating/.mcp.json` to point to the `perplexity_mcp_server.py` script instead of the Flask API server. The correct environment variables for the API key and base URL were also added.
+The primary fix was correcting the `command` and `args` in ``~/.claude/mcp_config.json`` to point to the `perplexity_mcp_server.py` script instead of the Flask API server. The correct environment variables for the API key and base URL were also added.
 
 ### Test Results Overview
 

@@ -2,7 +2,7 @@
 
 **Date:** 2025-10-26
 **Test Environment:** WSL (Windows Subsystem for Linux)
-**API Key Tested:** `pplx_RpsQc_Mnrle9u-VoLybqrzsa9lhHGWaiJr2hAm6xYxk`
+**API Key Tested:** `pplx_your-api-key-here`
 
 ---
 
@@ -15,7 +15,7 @@
 1. **MCP Configuration Fixed**: Updated `.mcp.json` to point to correct MCP server script
 2. **Server Architecture Verified**: System uses two components working together:
    - `perplexity-api-simple` Flask server (localhost:8765)
-   - `perplexity-api-free` MCP server (MCP protocol handler)
+   - `perplexity-api-simple` MCP server (MCP protocol handler)
 3. **API Key Valid**: Key is properly stored and authenticated
 4. **All Modes Working**: auto, pro, and reasoning modes tested successfully
 
@@ -52,7 +52,7 @@ This system consists of **four components** working together:
                ▼
 ┌─────────────────────────────────────┐
 │   3. Perplexity MCP Server          │
-│   Location: perplexity-api-free/    │
+│   Location: perplexity-api-simple/    │
 │   Script: perplexity_mcp_server.py  │
 │   - Translates MCP protocol to HTTP │
 │   - Connects to API server          │
@@ -84,20 +84,20 @@ This system consists of **four components** working together:
 ### File Locations
 
 **Chrome Extension:**
-- **Extension Directory:** `/home/anombyte/projects/perplexity-api-simple/extension/`
-- **Manifest:** `/home/anombyte/projects/perplexity-api-simple/extension/manifest.json` (v1.3.0)
-- **Cookie Extractor:** `/home/anombyte/projects/perplexity-api-simple/extension/scripts/popup.js`
-- **Background Worker:** `/home/anombyte/projects/perplexity-api-simple/extension/scripts/background.js`
+- **Extension Directory:** `/path/to/perplexity-api-simple/extension/`
+- **Manifest:** `/path/to/perplexity-api-simple/extension/manifest.json` (v1.3.0)
+- **Cookie Extractor:** `/path/to/perplexity-api-simple/extension/scripts/popup.js`
+- **Background Worker:** `/path/to/perplexity-api-simple/extension/scripts/background.js`
 
 **API Server:**
-- **Main Server:** `/home/anombyte/projects/perplexity-api-simple/src/perplexity_api_server.py`
-- **Web Dashboard:** `/home/anombyte/projects/perplexity-api-simple/web/index.html`
-- **API Keys Storage:** `/home/anombyte/projects/perplexity-api-simple/.api_keys.json` (gitignored)
-- **Environment Config:** `/home/anombyte/projects/perplexity-api-simple/.env` (gitignored)
+- **Main Server:** `/path/to/perplexity-api-simple/src/perplexity_api_server.py`
+- **Web Dashboard:** `/path/to/perplexity-api-simple/web/index.html`
+- **API Keys Storage:** `/path/to/perplexity-api-simple/.api_keys.json` (gitignored)
+- **Environment Config:** `/path/to/perplexity-api-simple/.env` (gitignored)
 
 **MCP Server:**
-- **MCP Server Script:** `/home/anombyte/projects/perplexity-api-free/src/perplexity_mcp_server.py`
-- **MCP Configuration:** `/home/anombyte/.claude/skills/skill_creating/.mcp.json`
+- **MCP Server Script:** `/path/to/perplexity-api-simple/src/perplexity_mcp_server.py`
+- **MCP Configuration:** `~/.claude/mcp_config.json`
 
 ---
 
@@ -105,14 +105,14 @@ This system consists of **four components** working together:
 
 ### 1. MCP Configuration Update
 
-**File:** `/home/anombyte/.claude/skills/skill_creating/.mcp.json`
+**File:** `~/.claude/mcp_config.json`
 
 **Before:**
 ```json
 {
   "perplexity-free": {
-    "command": "/home/anombyte/projects/perplexity-api-simple/.venv/bin/python",
-    "args": ["/home/anombyte/projects/perplexity-api-simple/src/perplexity_api_server.py"]
+    "command": "/path/to/perplexity-api-simple/.venv/bin/python",
+    "args": ["/path/to/perplexity-api-simple/src/perplexity_api_server.py"]
   }
 }
 ```
@@ -121,10 +121,10 @@ This system consists of **four components** working together:
 ```json
 {
   "perplexity-free": {
-    "command": "/home/anombyte/projects/perplexity-api-free/.venv/bin/python",
-    "args": ["/home/anombyte/projects/perplexity-api-free/src/perplexity_mcp_server.py"],
+    "command": "/path/to/perplexity-api-simple/.venv/bin/python",
+    "args": ["/path/to/perplexity-api-simple/src/perplexity_mcp_server.py"],
     "env": {
-      "PERPLEXITY_API_KEY": "pplx_RpsQc_Mnrle9u-VoLybqrzsa9lhHGWaiJr2hAm6xYxk",
+      "PERPLEXITY_API_KEY": "pplx_your-api-key-here",
       "PERPLEXITY_BASE_URL": "http://localhost:8765"
     }
   }
@@ -164,7 +164,7 @@ curl http://localhost:8765/health
 **Stored Keys:**
 ```json
 {
-  "pplx_RpsQc_Mnrle9u-VoLybqrzsa9lhHGWaiJr2hAm6xYxk": {
+  "pplx_your-api-key-here": {
     "name": "Test Key",
     "created": 1761446380.5552,
     "last_used": 1761448480.9275966,
@@ -188,7 +188,7 @@ curl http://localhost:8765/health
 **Command:**
 ```bash
 curl -X POST http://localhost:8765/chat/completions \
-  -H "Authorization: Bearer pplx_RpsQc_Mnrle9u-VoLybqrzsa9lhHGWaiJr2hAm6xYxk" \
+  -H "Authorization: Bearer pplx_your-api-key-here" \
   -H "Content-Type: application/json" \
   -d '{"model": "auto", "messages": [{"role": "user", "content": "What is 2+2?"}]}'
 ```
@@ -211,7 +211,7 @@ curl -X POST http://localhost:8765/chat/completions \
 **Command:**
 ```bash
 curl -X POST http://localhost:8765/chat/completions \
-  -H "Authorization: Bearer pplx_RpsQc_Mnrle9u-VoLybqrzsa9lhHGWaiJr2hAm6xYxk" \
+  -H "Authorization: Bearer pplx_your-api-key-here" \
   -H "Content-Type: application/json" \
   -d '{"model": "auto", "messages": [{"role": "user", "content": "What is the capital of France?"}]}'
 ```
@@ -234,7 +234,7 @@ Paris is the capital of France.[2][6]
 **Command:**
 ```bash
 curl -X POST http://localhost:8765/chat/completions \
-  -H "Authorization: Bearer pplx_RpsQc_Mnrle9u-VoLybqrzsa9lhHGWaiJr2hAm6xYxk" \
+  -H "Authorization: Bearer pplx_your-api-key-here" \
   -H "Content-Type: application/json" \
   -d '{"model": "pro", "messages": [{"role": "user", "content": "What are the latest developments in AI?"}]}'
 ```
@@ -262,7 +262,7 @@ What's new in AI
 **Command:**
 ```bash
 curl -X POST http://localhost:8765/chat/completions \
-  -H "Authorization: Bearer pplx_RpsQc_Mnrle9u-VoLybqrzsa9lhHGWaiJr2hAm6xYxk" \
+  -H "Authorization: Bearer pplx_your-api-key-here" \
   -H "Content-Type: application/json" \
   -d '{"model": "reasoning", "messages": [{"role": "user", "content": "If a train travels 60 miles in 1 hour, how far will it travel in 2.5 hours at the same speed?"}]}'
 ```
@@ -287,15 +287,15 @@ distance = speed × time = 60 × 2.5 = 150 miles.
 ```bash
 PID: 1304227
 Command: python3 src/perplexity_api_server.py
-Working Dir: /home/anombyte/projects/perplexity-api-simple
+Working Dir: /path/to/perplexity-api-simple
 Status: Running
 ```
 
 **MCP Server Instances:**
 ```
-PID: 1265005 - /home/anombyte/projects/perplexity-api-free/.venv/bin/python src/perplexity_mcp_server.py
-PID: 1278470 - /home/anombyte/projects/perplexity-api-free/.venv/bin/python src/perplexity_mcp_server.py
-PID: 1319375 - /home/anombyte/projects/perplexity-api-free/.venv/bin/python src/perplexity_mcp_server.py
+PID: 1265005 - /path/to/perplexity-api-simple/.venv/bin/python src/perplexity_mcp_server.py
+PID: 1278470 - /path/to/perplexity-api-simple/.venv/bin/python src/perplexity_mcp_server.py
+PID: 1319375 - /path/to/perplexity-api-simple/.venv/bin/python src/perplexity_mcp_server.py
 ```
 
 **Analysis:** Multiple MCP server instances detected. These are likely from previous test runs and can be safely terminated.
@@ -345,7 +345,7 @@ The MCP server is configured to work with TaskMaster AI. Configuration from `.mc
     "command": "npx",
     "args": ["-y", "task-master-ai"],
     "env": {
-      "PERPLEXITY_API_KEY": "pplx_RpsQc_Mnrle9u-VoLybqrzsa9lhHGWaiJr2hAm6xYxk",
+      "PERPLEXITY_API_KEY": "pplx_your-api-key-here",
       "PERPLEXITY_BASE_URL": "http://localhost:8765"
     }
   }
@@ -387,7 +387,7 @@ To install this setup in a new project:
 
 1. **Clone or copy both repositories:**
    - `perplexity-api-simple` (API server)
-   - `perplexity-api-free` (MCP server)
+   - `perplexity-api-simple` (MCP server)
 
 2. **Start API server:**
    ```bash
@@ -403,8 +403,8 @@ To install this setup in a new project:
    ```json
    {
      "perplexity-free": {
-       "command": "/path/to/perplexity-api-free/.venv/bin/python",
-       "args": ["/path/to/perplexity-api-free/src/perplexity_mcp_server.py"],
+       "command": "/path/to/perplexity-api-simple/.venv/bin/python",
+       "args": ["/path/to/perplexity-api-simple/src/perplexity_mcp_server.py"],
        "env": {
          "PERPLEXITY_API_KEY": "your-generated-key",
          "PERPLEXITY_BASE_URL": "http://localhost:8765"
@@ -482,7 +482,7 @@ Cookie: Not set (anonymous mode)
 **Final Test Query:**
 ```bash
 curl -X POST http://localhost:8765/chat/completions \
-  -H "Authorization: Bearer pplx_RpsQc_Mnrle9u-VoLybqrzsa9lhHGWaiJr2hAm6xYxk" \
+  -H "Authorization: Bearer pplx_your-api-key-here" \
   -d '{"model": "auto", "messages": [{"role": "user", "content": "Test query: What is 1+1?"}]}'
 ```
 

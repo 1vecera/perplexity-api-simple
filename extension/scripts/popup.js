@@ -246,7 +246,7 @@ function generateMcpConfig(serverUrl, apiKey) {
     "mcpServers": {
       "perplexity-free": {
         "command": "npx",
-        "args": ["-y", "@perplexity-api-free/mcp-client"],
+        "args": ["-y", "@perplexity-api-simple/mcp-client"],
         "env": {
           "PERPLEXITY_API_KEY": apiKey,
           "PERPLEXITY_API_BASE_URL": serverUrl

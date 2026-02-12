@@ -1,4 +1,4 @@
-# Perplexity API Free - Chrome Extension
+# Perplexity API Simple - Chrome Extension
 
 **One-click MCP setup for Claude Code**
 
@@ -19,7 +19,7 @@ This Chrome extension makes it incredibly easy to set up Perplexity AI in Claude
 
 ### From Chrome Web Store (Coming Soon)
 1. Visit the Chrome Web Store
-2. Search for "Perplexity API Free"
+2. Search for "Perplexity API Simple"
 3. Click "Add to Chrome"
 
 ### Manual Installation (For Development)
@@ -35,7 +35,7 @@ This Chrome extension makes it incredibly easy to set up Perplexity AI in Claude
 
 ### Step 1: Get Your API Key
 
-You need an API key from a hosted Perplexity API Free server:
+You need an API key from a hosted Perplexity API Simple server:
 
 - **Local server**: Generate at http://localhost:8765
 - **Remote server**: Get from your admin/friend who's hosting it
@@ -127,7 +127,7 @@ extension/
 
 The extension configures Claude Code to use:
 ```
-npx -y @perplexity-api-free/mcp-client
+npx -y @perplexity-api-simple/mcp-client
 ```
 
 This package (to be published) handles the MCP protocol communication.
@@ -215,8 +215,8 @@ We welcome contributions! To add features:
 
 ## 🤝 Support
 
-- **Issues**: [GitHub Issues](https://github.com/yourusername/perplexity-api-free/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/yourusername/perplexity-api-free/discussions)
+- **Issues**: [GitHub Issues](https://github.com/anombyte93/perplexity-api-simple/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/anombyte93/perplexity-api-simple/discussions)
 - **Email**: support@example.com
 
 ---
@@ -231,7 +231,7 @@ MIT License - see [LICENSE](../LICENSE) file for details
 
 Made with ❤️ for the community
 
-Part of the [Perplexity API Free](https://github.com/yourusername/perplexity-api-free) project
+Part of the [Perplexity API Simple](https://github.com/anombyte93/perplexity-api-simple) project
 
 ---
 

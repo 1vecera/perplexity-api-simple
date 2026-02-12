@@ -1,9 +1,9 @@
 #!/bin/bash
 
 ##############################################################################
-# Perplexity API Free - Deploy to Production
+# Perplexity API Simple - Deploy to Production
 #
-# This script deploys the current project to /home/anombyte/Projects/Programs/
+# This script deploys the current project to $HOME/Projects/Programs/
 # as a stable production copy.
 #
 # Usage: ./scripts/deploy-to-production.sh
@@ -20,7 +20,7 @@ NC='\033[0m' # No Color
 
 # Directories
 DEV_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PROD_DIR="/home/anombyte/Projects/Programs/perplexity-api-simple"
+PROD_DIR="$HOME/Projects/Programs/perplexity-api-simple"
 
 echo -e "${BLUE}================================================${NC}"
 echo -e "${BLUE}  Perplexity API - Deploy to Production${NC}"
@@ -31,7 +31,7 @@ echo -e "${YELLOW}Production:${NC}  $PROD_DIR"
 echo ""
 
 # Create Programs directory if needed
-mkdir -p "/home/anombyte/Projects/Programs"
+mkdir -p "$HOME/Projects/Programs"
 
 # Stop existing production container if running
 echo -e "${BLUE}→${NC} Stopping production container (if running)..."
@@ -77,7 +77,7 @@ chmod +x "$PROD_DIR/scripts/"*.sh 2>/dev/null || true
 echo -e "${BLUE}→${NC} Updating systemd service..."
 cat > /tmp/perplexity-api.service <<EOF
 [Unit]
-Description=Perplexity API Free - Production
+Description=Perplexity API Simple - Production
 Requires=docker.service
 After=docker.service network-online.target
 Wants=network-online.target

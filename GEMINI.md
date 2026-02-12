@@ -41,7 +41,7 @@ The system consists of three main components:
 │   MCP Server (for Claude Code)      │
 │   - Translates MCP protocol         │
 │   - Connects Claude to API server   │
-│   Location: perplexity-api-free     │
+│   Location: perplexity-api-simple    │
 └─────────────────────────────────────┘
 ```
 

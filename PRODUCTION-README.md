@@ -1,6 +1,6 @@
 # Perplexity API Free - Production Directory
 
-This is your **stable production copy** of Perplexity API Free.
+This is your **stable production copy** of Perplexity API Simple.
 
 ## 🚀 Quick Commands
 
@@ -35,13 +35,13 @@ docker-compose down
 
 ## 📂 Directory Purpose
 
-- **This directory** (`/home/anombyte/Projects/Programs/perplexity-api-simple/`)
+- **This directory** (your production install location)
   - Production/stable copy
   - What the systemd service uses
   - Auto-starts on boot
   - Your "working" copy
 
-- **Development directory** (`/home/anombyte/Projects/projects/Deployed - Public/perplexity-api-simple/`)
+- **Development directory** (your git clone location)
   - Where you make changes
   - Where you work on updates
   - Deploy from here to production
@@ -52,7 +52,7 @@ When you've made changes in the development directory and want to deploy them:
 
 ```bash
 # From the development directory:
-cd "/home/anombyte/Projects/projects/Deployed - Public/perplexity-api-simple"
+cd /path/to/your/perplexity-api-simple
 ./scripts/deploy-to-production.sh
 ```
 
@@ -129,7 +129,7 @@ If absolutely everything is broken:
 1. Delete this directory
 2. Re-deploy from development:
    ```bash
-   cd "/home/anombyte/Projects/projects/Deployed - Public/perplexity-api-simple"
+   cd /path/to/your/perplexity-api-simple
    ./scripts/deploy-to-production.sh
    ```
 
