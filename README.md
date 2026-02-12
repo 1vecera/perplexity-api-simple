@@ -1,10 +1,9 @@
 # Perplexity API Simple
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/anombyte93/perplexity-api-simple/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![GitHub stars](https://img.shields.io/github/stars/anombyte93/perplexity-api-simple)](https://github.com/anombyte93/perplexity-api-simple/stargazers)
-[![GitHub last commit](https://img.shields.io/github/last-commit/anombyte93/perplexity-api-simple)](https://github.com/anombyte93/perplexity-api-simple/commits)
-[![GitHub issues](https://img.shields.io/github/issues/anombyte93/perplexity-api-simple)](https://github.com/anombyte93/perplexity-api-simple/issues)
-[![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/)
+[![Last Commit](https://img.shields.io/github/last-commit/anombyte93/perplexity-api-simple)](https://github.com/anombyte93/perplexity-api-simple/commits/main)
+[![GitHub Issues](https://img.shields.io/github/issues/anombyte93/perplexity-api-simple)](https://github.com/anombyte93/perplexity-api-simple/issues)
 
 A simple, clean drop-in replacement for the official Perplexity API. Perfect for using with TaskMaster AI and Claude Code MCP server.
 
