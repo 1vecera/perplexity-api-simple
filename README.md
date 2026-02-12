@@ -8,6 +8,19 @@
 
 A simple, clean drop-in replacement for the official Perplexity API. Perfect for using with TaskMaster AI and Claude Code MCP server.
 
+## Install
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/anombyte93/perplexity-api-simple/main/install.sh | bash
+```
+
+This installs the skill to `~/.claude/skills/perplexity-api-simple/`. Run the same command to upgrade.
+
+**Check for updates:**
+```bash
+bash ~/.claude/skills/perplexity-api-simple/install.sh --check-update
+```
+
 ## Features
 
 - ✅ **100% Perplexity-focused** - No multi-provider complexity
