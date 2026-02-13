@@ -1,295 +1,160 @@
 #!/usr/bin/env bash
-# ============================================================================
-# Universal Claude Code Skill Installer
-# ============================================================================
-# Usage:
-#   curl -fsSL https://raw.githubusercontent.com/OWNER/REPO/main/install.sh | bash
-#   bash install.sh                # fresh install or upgrade
-#   bash install.sh --check-update # check for newer version only
-#
-# Customize the variables below for your skill repository.
-# ============================================================================
-
 set -euo pipefail
 
-# ---------------------------------------------------------------------------
-# Skill Configuration (customize these per-repo)
-# ---------------------------------------------------------------------------
-REPO_OWNER="anombyte93"
-REPO_NAME="perplexity-api-simple"
-SKILL_NAME="perplexity-api-simple"
-VERSION="1.0.0"
-SKILL_DIR="${SKILL_DIR:-${HOME}/.claude/skills/${SKILL_NAME}}"
+# ============================================================================
+# Perplexity API Simple - Installer
+# ============================================================================
+# Usage:
+#   curl -fsSL https://raw.githubusercontent.com/anombyte93/perplexity-api-simple/main/install.sh | bash
+#   bash install.sh              # fresh install
+#   bash install.sh --update     # pull latest & reinstall deps
+#   bash install.sh --help       # show help
+# ============================================================================
 
-# ---------------------------------------------------------------------------
-# Internal constants
-# ---------------------------------------------------------------------------
-UPDATES_DIR="${HOME}/.config/claude-skills"
-UPDATES_FILE="${UPDATES_DIR}/updates.json"
-UPDATE_INTERVAL_SECONDS=86400  # 24 hours
-GITHUB_API="https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest"
-CLONE_URL="https://github.com/${REPO_OWNER}/${REPO_NAME}.git"
+REPO="https://github.com/anombyte93/perplexity-api-simple.git"
+INSTALL_DIR="${PERPLEXITY_INSTALL_DIR:-$HOME/perplexity-api-simple}"
 
 # ---------------------------------------------------------------------------
 # Colors (disabled when piped or in CI)
 # ---------------------------------------------------------------------------
 if [[ -t 1 ]] && [[ -z "${CI:-}" ]] && [[ -z "${NO_COLOR:-}" ]]; then
-    RED='\033[0;31m'
     GREEN='\033[0;32m'
-    YELLOW='\033[0;33m'
-    CYAN='\033[0;36m'
+    BLUE='\033[0;34m'
+    YELLOW='\033[1;33m'
+    RED='\033[0;31m'
     BOLD='\033[1m'
-    RESET='\033[0m'
+    NC='\033[0m'
 else
-    RED='' GREEN='' YELLOW='' CYAN='' BOLD='' RESET=''
+    GREEN='' BLUE='' YELLOW='' RED='' BOLD='' NC=''
 fi
 
-# ---------------------------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------------------------
-info()  { printf "${CYAN}[info]${RESET}  %s\n" "$*"; }
-ok()    { printf "${GREEN}[ok]${RESET}    %s\n" "$*"; }
-warn()  { printf "${YELLOW}[warn]${RESET}  %s\n" "$*"; }
-err()   { printf "${RED}[error]${RESET} %s\n" "$*" >&2; }
-die()   { err "$@"; exit 1; }
+info()    { printf "${BLUE}[info]${NC}  %s\n" "$*"; }
+success() { printf "${GREEN}[ok]${NC}    %s\n" "$*"; }
+warn()    { printf "${YELLOW}[warn]${NC}  %s\n" "$*"; }
+err()     { printf "${RED}[error]${NC} %s\n" "$*" >&2; }
+die()     { err "$@"; exit 1; }
 
-cleanup() {
-    if [[ -n "${TMPDIR_SKILL:-}" ]] && [[ -d "${TMPDIR_SKILL}" ]]; then
-        rm -rf "${TMPDIR_SKILL}"
-    fi
-}
-trap cleanup EXIT
-
-require_cmd() {
-    command -v "$1" >/dev/null 2>&1 || die "Required command not found: $1"
+# ---------------------------------------------------------------------------
+# Dependency checks
+# ---------------------------------------------------------------------------
+command -v python3 >/dev/null 2>&1 || die "python3 is required but not found. Install Python 3.8+ first."
+command -v git     >/dev/null 2>&1 || die "git is required but not found."
+command -v pip     >/dev/null 2>&1 || command -v pip3 >/dev/null 2>&1 || {
+    warn "pip not found on PATH — will use python3 -m pip"
 }
 
 # ---------------------------------------------------------------------------
-# Update check (callable standalone)
+# Update mode (existing installation)
 # ---------------------------------------------------------------------------
-check_update() {
-    # Respect CI / explicit opt-out
-    if [[ -n "${CI:-}" ]] || [[ -n "${NO_UPDATE_CHECK:-}" ]]; then
-        return 0
+do_update() {
+    if [[ ! -d "$INSTALL_DIR" ]]; then
+        die "No installation found at $INSTALL_DIR. Run without --update for a fresh install."
     fi
 
-    require_cmd curl
-    require_cmd date
+    info "Updating existing installation at ${BOLD}$INSTALL_DIR${NC}..."
+    cd "$INSTALL_DIR"
 
-    mkdir -p "${UPDATES_DIR}"
-
-    # Throttle: only check once per UPDATE_INTERVAL_SECONDS
-    if [[ -f "${UPDATES_FILE}" ]]; then
-        local last_check
-        last_check=$(python3 -c "
-import json, sys
-try:
-    d = json.load(open('${UPDATES_FILE}'))
-    print(d.get('skills', {}).get('${SKILL_NAME}', {}).get('last_check', 0))
-except Exception:
-    print(0)
-" 2>/dev/null || echo 0)
-
-        local now
-        now=$(date +%s)
-        local elapsed=$(( now - last_check ))
-
-        if [[ ${elapsed} -lt ${UPDATE_INTERVAL_SECONDS} ]]; then
-            # Within cooldown -- read cached result
-            local cached_latest
-            cached_latest=$(python3 -c "
-import json
-try:
-    d = json.load(open('${UPDATES_FILE}'))
-    print(d.get('skills', {}).get('${SKILL_NAME}', {}).get('latest', ''))
-except Exception:
-    print('')
-" 2>/dev/null || echo "")
-
-            if [[ -n "${cached_latest}" ]] && [[ "${cached_latest}" != "${VERSION}" ]]; then
-                warn "Update available: ${VERSION} -> ${cached_latest}"
-                info "Run: curl -fsSL https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/install.sh | bash"
-            fi
-            return 0
-        fi
-    fi
-
-    # Fetch latest release from GitHub API
-    local api_response
-    api_response=$(curl -fsSL --max-time 5 \
-        -H "Accept: application/vnd.github+json" \
-        "${GITHUB_API}" 2>/dev/null) || {
-        # Network failure is non-fatal for update checks
-        return 0
+    git pull --ff-only || {
+        warn "Fast-forward pull failed — trying merge pull"
+        git pull || die "Git pull failed. Resolve conflicts manually."
     }
 
-    local latest_version
-    latest_version=$(printf '%s' "${api_response}" | python3 -c "
-import json, sys
-try:
-    data = json.load(sys.stdin)
-    tag = data.get('tag_name', '')
-    # Strip leading 'v' if present
-    print(tag.lstrip('v'))
-except Exception:
-    print('')
-" 2>/dev/null || echo "")
-
-    if [[ -z "${latest_version}" ]]; then
-        return 0
-    fi
-
-    # Write cache
-    local now
-    now=$(date +%s)
-    python3 -c "
-import json, os
-
-path = '${UPDATES_FILE}'
-try:
-    data = json.load(open(path))
-except Exception:
-    data = {}
-
-data.setdefault('skills', {})
-data['skills']['${SKILL_NAME}'] = {
-    'last_check': ${now},
-    'latest': '${latest_version}',
-    'current': '${VERSION}'
-}
-
-with open(path, 'w') as f:
-    json.dump(data, f, indent=2)
-" 2>/dev/null || true
-
-    if [[ "${latest_version}" != "${VERSION}" ]]; then
-        warn "Update available: ${VERSION} -> ${latest_version}"
-        info "Run: curl -fsSL https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/install.sh | bash"
+    if [[ -d "$INSTALL_DIR/venv" ]]; then
+        source "$INSTALL_DIR/venv/bin/activate"
     else
-        ok "You are on the latest version (${VERSION})"
+        warn "venv not found — creating new virtual environment"
+        python3 -m venv "$INSTALL_DIR/venv"
+        source "$INSTALL_DIR/venv/bin/activate"
     fi
+
+    pip install -q --upgrade pip 2>/dev/null || true
+    pip install -q -r requirements.txt
+
+    success "Updated to latest version"
+    print_next_steps
 }
 
 # ---------------------------------------------------------------------------
-# Install logic
+# Fresh install
 # ---------------------------------------------------------------------------
-install_skill() {
-    local mode="install"
+do_install() {
+    if [[ -d "$INSTALL_DIR" ]]; then
+        info "Existing installation found at $INSTALL_DIR"
+        info "Switching to update mode..."
+        do_update
+        return
+    fi
 
-    info "Claude Code Skill Installer"
-    info "Skill: ${BOLD}${SKILL_NAME}${RESET} v${VERSION}"
+    info "Installing Perplexity API Simple to ${BOLD}$INSTALL_DIR${NC}..."
+    echo ""
+
+    # Clone
+    info "Cloning repository..."
+    git clone --depth 1 "$REPO" "$INSTALL_DIR" || die "Failed to clone repository."
+    success "Cloned repository"
+
+    cd "$INSTALL_DIR"
+
+    # Create venv
+    info "Creating Python virtual environment..."
+    python3 -m venv "$INSTALL_DIR/venv" || die "Failed to create virtual environment."
+    source "$INSTALL_DIR/venv/bin/activate"
+    success "Created venv"
+
+    # Install dependencies
+    info "Installing dependencies..."
+    pip install -q --upgrade pip 2>/dev/null || true
+    pip install -q -r requirements.txt || die "Failed to install dependencies."
+    success "Installed dependencies"
+
+    # Create .env from template if needed
+    if [[ ! -f "$INSTALL_DIR/.env" ]] && [[ -f "$INSTALL_DIR/.env.example" ]]; then
+        cp "$INSTALL_DIR/.env.example" "$INSTALL_DIR/.env"
+        warn "Created .env from template — edit it with your Perplexity cookie"
+    elif [[ ! -f "$INSTALL_DIR/.env" ]]; then
+        printf 'PERPLEXITY_COOKIE=\n' > "$INSTALL_DIR/.env"
+        warn "Created empty .env — add your Perplexity cookie or use the Chrome extension"
+    fi
+
+    echo ""
+    success "Installation complete!"
+    print_next_steps
+}
+
+# ---------------------------------------------------------------------------
+# Next steps
+# ---------------------------------------------------------------------------
+print_next_steps() {
+    echo ""
+    printf "${GREEN}${BOLD}Next steps:${NC}\n"
+    echo "  1. cd $INSTALL_DIR"
+    echo "  2. Edit .env with your Perplexity cookie (or use the Chrome extension)"
+    echo "  3. source venv/bin/activate && python src/perplexity_api_server.py"
+    echo "  4. Open http://localhost:8765 to generate API keys"
+    echo ""
+    echo "  Or use Docker:"
+    echo "    cp .env.example .env && docker-compose up -d"
+    echo ""
+    printf "  Override install location: ${YELLOW}PERPLEXITY_INSTALL_DIR=/my/path${NC} bash install.sh\n"
+    echo "  Docs: https://github.com/anombyte93/perplexity-api-simple"
+    echo ""
+}
+
+# ---------------------------------------------------------------------------
+# Help
+# ---------------------------------------------------------------------------
+show_help() {
+    printf "Perplexity API Simple — Installer\n\n"
+    printf "Usage:\n"
+    printf "  bash install.sh              Fresh install (or update if already installed)\n"
+    printf "  bash install.sh --update     Pull latest changes and reinstall deps\n"
+    printf "  bash install.sh --help       Show this help\n"
     printf "\n"
-
-    require_cmd git
-
-    # ------------------------------------------------------------------
-    # Detect upgrade vs fresh install
-    # ------------------------------------------------------------------
-    if [[ -d "${SKILL_DIR}" ]]; then
-        mode="upgrade"
-        local existing_version="unknown"
-        if [[ -f "${SKILL_DIR}/.version" ]]; then
-            existing_version=$(head -1 "${SKILL_DIR}/.version" 2>/dev/null || echo "unknown")
-        fi
-        info "Existing installation detected (${existing_version})"
-        info "Mode: upgrade"
-
-        # Back up SKILL.md if it exists
-        if [[ -f "${SKILL_DIR}/SKILL.md" ]]; then
-            cp "${SKILL_DIR}/SKILL.md" "${SKILL_DIR}/SKILL.md.bak"
-            ok "Backed up SKILL.md -> SKILL.md.bak"
-        fi
-    else
-        info "Mode: fresh install"
-    fi
-
-    # ------------------------------------------------------------------
-    # Clone repo to temp directory
-    # ------------------------------------------------------------------
-    TMPDIR_SKILL=$(mktemp -d "${TMPDIR:-/tmp}/claude-skill-XXXXXX")
-    info "Cloning ${REPO_OWNER}/${REPO_NAME}..."
-
-    git clone --depth 1 --quiet "${CLONE_URL}" "${TMPDIR_SKILL}/repo" 2>/dev/null \
-        || die "Failed to clone repository. Check REPO_OWNER/REPO_NAME and network."
-
-    # ------------------------------------------------------------------
-    # Locate skill source within the repo
-    # ------------------------------------------------------------------
-    # Convention: skill files live at repo root OR under a directory named
-    # after the skill. We check both.
-    local src_dir="${TMPDIR_SKILL}/repo"
-    if [[ -d "${TMPDIR_SKILL}/repo/${SKILL_NAME}" ]]; then
-        src_dir="${TMPDIR_SKILL}/repo/${SKILL_NAME}"
-    fi
-
-    # Verify at minimum SKILL.md exists
-    if [[ ! -f "${src_dir}/SKILL.md" ]]; then
-        die "SKILL.md not found in repository (checked ${src_dir}). Cannot install."
-    fi
-
-    # ------------------------------------------------------------------
-    # Copy skill files to SKILL_DIR
-    # ------------------------------------------------------------------
-    mkdir -p "${SKILL_DIR}"
-
-    # Core file: SKILL.md (always required)
-    cp "${src_dir}/SKILL.md" "${SKILL_DIR}/SKILL.md"
-    ok "Installed SKILL.md"
-
-    # Optional: script.py (or any .py entrypoint)
-    if [[ -f "${src_dir}/script.py" ]]; then
-        cp "${src_dir}/script.py" "${SKILL_DIR}/script.py"
-        ok "Installed script.py"
-    fi
-
-    # Optional: templates/ directory
-    if [[ -d "${src_dir}/templates" ]]; then
-        rm -rf "${SKILL_DIR}/templates"
-        cp -r "${src_dir}/templates" "${SKILL_DIR}/templates"
-        ok "Installed templates/"
-    fi
-
-    # Optional: reference/ directory
-    if [[ -d "${src_dir}/reference" ]]; then
-        rm -rf "${SKILL_DIR}/reference"
-        cp -r "${src_dir}/reference" "${SKILL_DIR}/reference"
-        ok "Installed reference/"
-    fi
-
-    # Optional: install.sh itself (so the skill is self-updating)
-    if [[ -f "${src_dir}/install.sh" ]]; then
-        cp "${src_dir}/install.sh" "${SKILL_DIR}/install.sh"
-        chmod +x "${SKILL_DIR}/install.sh"
-    fi
-
-    # ------------------------------------------------------------------
-    # Write .version file
-    # ------------------------------------------------------------------
-    local timestamp
-    timestamp=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
-    cat > "${SKILL_DIR}/.version" <<VEOF
-${VERSION}
-installed: ${timestamp}
-mode: ${mode}
-repo: ${REPO_OWNER}/${REPO_NAME}
-VEOF
-    ok "Wrote .version (${VERSION}, ${timestamp})"
-
-    # ------------------------------------------------------------------
-    # Success
-    # ------------------------------------------------------------------
+    printf "Environment variables:\n"
+    printf "  PERPLEXITY_INSTALL_DIR       Override install location (default: ~/perplexity-api-simple)\n"
     printf "\n"
-    printf "${GREEN}${BOLD}Successfully %s ${SKILL_NAME} v${VERSION}${RESET}\n" \
-        "$([ "${mode}" = "upgrade" ] && echo "upgraded" || echo "installed")"
-    printf "  Location: %s\n" "${SKILL_DIR}"
-
-    if [[ "${mode}" = "upgrade" ]] && [[ -f "${SKILL_DIR}/SKILL.md.bak" ]]; then
-        printf "  Backup:   %s\n" "${SKILL_DIR}/SKILL.md.bak"
-    fi
-
-    printf "\n"
-    info "To use this skill in Claude Code, reference it with:"
-    printf "  ${CYAN}/%s${RESET}\n" "${SKILL_NAME}"
+    printf "One-liner install:\n"
+    printf "  curl -fsSL https://raw.githubusercontent.com/anombyte93/perplexity-api-simple/main/install.sh | bash\n"
     printf "\n"
 }
 
@@ -298,23 +163,14 @@ VEOF
 # ---------------------------------------------------------------------------
 main() {
     case "${1:-}" in
-        --check-update|-u)
-            check_update
-            ;;
-        --version|-v)
-            echo "${SKILL_NAME} v${VERSION}"
+        --update|-u)
+            do_update
             ;;
         --help|-h)
-            printf "Usage: %s [--check-update | --version | --help]\n" "${0##*/}"
-            printf "\n"
-            printf "  (no args)       Install or upgrade the skill\n"
-            printf "  --check-update  Check GitHub for a newer release\n"
-            printf "  --version       Print current version\n"
-            printf "  --help          Show this help\n"
+            show_help
             ;;
         "")
-            install_skill
-            check_update
+            do_install
             ;;
         *)
             die "Unknown argument: $1 (try --help)"
