@@ -13,11 +13,16 @@ A simple, clean drop-in replacement for the official Perplexity API. Perfect for
 curl -fsSL https://raw.githubusercontent.com/anombyte93/perplexity-api-simple/main/install.sh | bash
 ```
 
-This installs the skill to `~/.claude/skills/perplexity-api-simple/`. Run the same command to upgrade.
+This clones the repo to `~/perplexity-api-simple/`, creates a Python venv, installs dependencies, and sets up `.env`. Run the same command to update.
 
-**Check for updates:**
+**Update existing installation:**
 ```bash
-bash ~/.claude/skills/perplexity-api-simple/install.sh --check-update
+bash ~/perplexity-api-simple/install.sh --update
+```
+
+**Custom install location:**
+```bash
+PERPLEXITY_INSTALL_DIR=/opt/perplexity bash <(curl -fsSL https://raw.githubusercontent.com/anombyte93/perplexity-api-simple/main/install.sh)
 ```
 
 ## Features
