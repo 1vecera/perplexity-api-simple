@@ -368,7 +368,7 @@ For detailed Docker instructions including:
 - Monitoring and troubleshooting
 - Production best practices
 
-See **[DOCKER.md](DOCKER.md)** for the complete guide.
+See **[DOCKER.md](docs/DOCKER.md)** for the complete guide.
 
 ## Security
 
