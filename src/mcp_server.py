@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.11"
+# dependencies = [
+#     "mcp>=1.0.0",
+#     "curl-cffi>=0.6.0",
+# ]
+# ///
 """
 MCP Server for Perplexity API Simple.
 
@@ -6,7 +13,7 @@ Exposes Perplexity search as an MCP tool that Cursor/Claude can use.
 Uses cookie-based authentication via PerplexityFixed client.
 
 Usage (stdio):
-    python src/mcp_server.py
+    uv run --script src/mcp_server.py
 """
 
 import os
